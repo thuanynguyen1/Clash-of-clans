@@ -1,0 +1,47 @@
+# Clash of Clans Private Server - Docker Compose
+#
+# Emulator: 25Clash (https://github.com/Greedycell/25Clash)
+# Language: Node.js
+# Protocol: CoC 18.0.5 TCP (port 9339)
+#
+# Port assignments (no WoW AzerothCore conflict):
+#   - CoC server : 9339  (CoC default; AzerothCore uses 3724, 8085, 8086, 3306)
+#
+# Usage:
+#   cd /opt/coc-server
+#   docker compose up -d --build
+#
+# To view logs:
+#   docker compose logs -f coc-server
+
+services:
+  coc-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: coc-server
+    restart: unless-stopped
+    ports:
+      # Host port 9339 → container port 9339
+      # Change the left side (host) if 9339 is already in use on your VPS
+      - "9339:9339"
+    networks:
+      - coc-net
+    volumes:
+      # Persist any data the server writes under /app/data
+      - coc-data:/app/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # Isolated bridge network – no shared namespace with WoW containers
+  coc-net:
+    driver: bridge
+    name: coc-net
+
+volumes:
+  coc-data:
+    name: coc-data
